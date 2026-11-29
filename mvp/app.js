@@ -348,8 +348,9 @@ $('salir').addEventListener('click', () => {
   const seg = Math.floor((Date.now() - dentro.desde) / 1000) + Math.max(0, minutosAhora() - dentro.minutoEntrada) * 60;
   const duracion = Math.max(1, Math.round(seg / 60)) + ' min';
   const nombres = dentro.grupos.map(id => ZONAS.find(z => z.id === id).nombre);
+  const antes = enDirecto(mio);
   dentro = null; // al salir dejas de contar en el aforo
-  const total = enDirecto(mio);
+  const total = Math.min(antes - 1, enDirecto(mio));
   $('cifra-tiempo').textContent = duracion;
   $('cifra-espera').textContent = '0 min';
   $('texto-salida').textContent = `Has entrenado ${nombres.join(' y ')}. Al salir, el aforo de ${mio.nombre} baja a ${total} %.`;
