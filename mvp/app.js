@@ -57,6 +57,7 @@ function ocupacion(g, min) {
 }
 
 let vaiven = {};          // pequeño movimiento "en directo" por gimnasio
+let aviso = null;        // { id, min } cuando Lucía pide que la avisen
 let dentro = null;        // { grupos: [...], desde: ms, zonaPct } mientras Lucía está dentro
 
 function enDirecto(g) {
@@ -129,6 +130,9 @@ function pintaInicio() {
   const n = nivel(p);
   $('mi-gimnasio').style.setProperty('--estado', COLOR[n]);
   ambiente(COLOR[n]);
+  const chip = $('aviso-mio');
+  chip.hidden = !(aviso && aviso.id === mio.id);
+  if (!chip.hidden) chip.textContent = `Te avisamos a las ${formatoHora(aviso.min)}`;
   $('estado-mio').textContent = TEXTO_ESTADO[n];
   cuenta($('pct-mini'), p);
   pintaArco($('arco-mini'), p);
@@ -174,6 +178,7 @@ function pintaDetalle() {
   const horas = $('horas');
   const mejor = nivel(p) === 'verde' ? null : mejorHora(g, ahora);
   $('mejor').textContent = mejor ? `Mejor a las ${formatoHora(mejor.min)} · ${mejor.pct} %` : 'Ahora es buen momento';
+  pintaBotonAviso(g, mejor);
   if (!barras.children.length) {
     for (let i = 0; i < 12; i++) {
       barras.appendChild(Object.assign(document.createElement('div'), { className: 'barra' }));
@@ -199,6 +204,60 @@ function pintaDetalle() {
     if (vecinaMarcada && !h.classList.contains('marca')) h.textContent = '';
   });
 }
+
+
+// ---------- Avísame: notificación cuando el gimnasio pase a verde ----------
+function pintaBotonAviso(g, mejor) {
+  const boton = $('avisame');
+  const activo = !!aviso && aviso.id === g.id;
+  boton.hidden = !mejor && !activo;
+  boton.setAttribute('aria-pressed', activo);
+  $('texto-aviso').textContent = activo ? formatoHora(aviso.min) : 'Avísame';
+}
+let temporizadorToast;
+function muestraToast(texto) {
+  const t = $('toast');
+  t.textContent = texto;
+  t.hidden = false;
+  clearTimeout(temporizadorToast);
+  temporizadorToast = setTimeout(() => { t.hidden = true; }, 2600);
+}
+$('avisame').addEventListener('click', () => {
+  const g = actual;
+  if (aviso && aviso.id === g.id) {
+    aviso = null;
+    muestraToast('Aviso cancelado');
+  } else {
+    const mejor = mejorHora(g, minutosAhora());
+    if (!mejor) return;
+    aviso = { id: g.id, min: mejor.min };
+    vibra(10);
+    muestraToast(`Te avisamos a las ${formatoHora(mejor.min)}, cuando ${g.nombre} esté en verde`);
+  }
+  pintaDetalle();
+});
+function compruebaAviso() {
+  if (!aviso || !$('notificacion').hidden) return;
+  const g = GIMNASIOS.find(x => x.id === aviso.id);
+  const p = enDirecto(g);
+  if (nivel(p) !== 'verde') return;
+  $('noti-titulo').textContent = `${g.nombre} ya está en verde`;
+  $('noti-cuerpo').textContent = `${p} % de aforo · Es buen momento para ir`;
+  aviso = null;
+  setTimeout(() => {
+    $('notificacion').hidden = false;
+    vibra([20, 60, 20]);
+    setTimeout(() => { $('notificacion').hidden = true; }, 7000);
+  }, 700);
+  pintaPantalla(pantallaActual);
+}
+$('notificacion').addEventListener('click', () => {
+  $('notificacion').hidden = true;
+  const id = $('noti-titulo').textContent;
+  actual = GIMNASIOS.find(g => id.startsWith(g.nombre)) || mio;
+  cierraHojas();
+  if (pantallaActual === 'detalle') pintaDetalle(); else irA('detalle');
+});
 
 // ---------- Navegación entre pantallas ----------
 let pantallaActual = 'inicio';
@@ -401,11 +460,13 @@ document.querySelector('.opciones-hora').addEventListener('click', e => {
   vaiven = {};
   pintaPantalla(pantallaActual);
   setTimeout(() => { $('panel-demo').hidden = true; }, 250);
+  compruebaAviso();
 });
 $('reiniciar').addEventListener('click', () => {
   horaDemo = '19:00';
   localStorage.setItem('aforoya-hora', horaDemo);
   dentro = null;
+  aviso = null;
   vaiven = {};
   marcaHoraElegida();
   cierraHojas();
@@ -418,6 +479,7 @@ setInterval(() => {
   GIMNASIOS.forEach(g => {
     vaiven[g.id] = Math.max(-2, Math.min(2, (vaiven[g.id] || 0) + (Math.random() < 0.5 ? -1 : 1)));
   });
+  compruebaAviso();
   if (!$('hoja-grupos').hidden || !$('hoja-salida').hidden) return;
   pintaPantalla(pantallaActual);
 }, 4000);

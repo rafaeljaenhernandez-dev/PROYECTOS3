@@ -47,6 +47,7 @@
           <h2>Forma Lavapiés</h2>
           <p class="suave">C/ de Argumosa · 400 m</p>
           <p class="estado" id="estado-mio">Lleno</p>
+          <p class="aviso-chip" id="aviso-mio" hidden>Te avisamos a las 20:30</p>
         </div>
       </div>
       <span class="ver-mas">Ver aforo por zonas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
@@ -95,7 +96,11 @@
       <div class="horas" id="horas"></div>
     </section>
 
-    <div class="pie-accion">
+    <div class="pie-accion doble">
+      <button class="boton-aviso" id="avisame" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span id="texto-aviso">Avísame</span>
+      </button>
       <button class="boton-principal" id="entrar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
         Entrar al gimnasio
@@ -160,6 +165,17 @@
     <p class="lema">Entrena sin esperas.</p>
     <button class="boton-principal" id="terminar">Volver al inicio</button>
   </section>
+
+  <!-- Aviso dentro de la app y notificación del móvil -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <button class="notificacion" id="notificacion" hidden>
+    <img src="icono-192.png" alt="" width="38" height="38">
+    <span class="noti-texto">
+      <span class="noti-cabeza"><b>AforoYa</b><span>ahora</span></span>
+      <b id="noti-titulo">Forma Lavapiés ya está en verde</b>
+      <span id="noti-cuerpo">35 % · Es buen momento para ir</span>
+    </span>
+  </button>
 
   <!-- Panel de demo: 3 toques en el logo -->
   <section class="panel-demo" id="panel-demo" hidden>
