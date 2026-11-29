@@ -20,12 +20,15 @@ const ZONAS = [
   { id: 'espalda', nombre: 'Espalda', peso: 0.38 },
   { id: 'pierna', nombre: 'Pierna', peso: 1.03 },
   { id: 'hombro', nombre: 'Hombro', peso: 0.66 },
-  { id: 'brazos', nombre: 'Brazos', peso: 0.78 },
+  { id: 'biceps', nombre: 'Bíceps', peso: 0.74 },
+  { id: 'triceps', nombre: 'Tríceps', peso: 0.6 },
   { id: 'core', nombre: 'Core', peso: 0.45 },
   { id: 'cardio', nombre: 'Cardio', peso: 0.5 },
 ];
 
 const COLOR = { verde: '#3ddc84', amarillo: '#f5b82e', rojo: '#f0544f' };
+// El fondo se tiñe con el color del aforo
+const ambiente = c => document.querySelector('.telefono').style.setProperty('--ambiente', c);
 const nivel = p => (p < 50 ? 'verde' : p < 80 ? 'amarillo' : 'rojo');
 const TEXTO_ESTADO = { verde: 'Hay sitio', amarillo: 'Se está llenando', rojo: 'Lleno' };
 const TEXTO_ZONA = { verde: 'Máquinas libres', amarillo: 'Alguna espera', rojo: 'Mucha espera' };
@@ -125,6 +128,7 @@ function pintaInicio() {
   const p = enDirecto(mio);
   const n = nivel(p);
   $('mi-gimnasio').style.setProperty('--estado', COLOR[n]);
+  ambiente(COLOR[n]);
   $('estado-mio').textContent = TEXTO_ESTADO[n];
   cuenta($('pct-mini'), p);
   pintaArco($('arco-mini'), p);
@@ -144,7 +148,7 @@ function pintaInicio() {
   lista.querySelectorAll('.fila').forEach(fila => {
     const g = GIMNASIOS.find(x => x.id === fila.dataset.id);
     const pg = enDirecto(g);
-    fila.querySelector('.punto').style.background = COLOR[nivel(pg)];
+    fila.querySelector('.punto').style.color = COLOR[nivel(pg)];
     fila.querySelector('.fila-pct').textContent = pg + ' %';
   });
 }
@@ -156,6 +160,7 @@ function pintaDetalle() {
   const p = enDirecto(g);
   const n = nivel(p);
   $('detalle').style.setProperty('--estado', COLOR[n]);
+  ambiente(COLOR[n]);
   $('nombre-detalle').textContent = g.nombre;
   $('calle-detalle').textContent = `${g.calle} · ${g.distancia}`;
   cuenta($('pct-grande'), p);
@@ -259,7 +264,7 @@ function preparaGrupos() {
     const p = pctZona(z, total);
     return `<button class="grupo" data-id="${z.id}" aria-pressed="false">
       <span>${z.nombre}</span>
-      <span class="grupo-pct"><span class="punto" style="background:${COLOR[nivel(p)]}"></span>${p} %</span></button>`;
+      <span class="grupo-pct"><span class="punto" style="color:${COLOR[nivel(p)]}"></span>${p} %</span></button>`;
   }).join('');
   elegidos = [];
   actualizaBotonEntrada();
@@ -310,6 +315,7 @@ function textoDuracion(ms) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
 }
 function pintaDentro(entrando = false) {
+  ambiente(COLOR.verde);
   if (!dentro) return;
   pintaHora();
   const total = enDirecto(mio);
