@@ -1,4 +1,5 @@
 // AforoYa · MVP del Sprint 3
+// Happy path: inicio → gimnasio (aforo en directo, zonas y previsión) → entrar eligiendo grupo → dentro → salir.
 // Datos simulados: los tornos no están conectados; el aforo sale de un perfil por medias horas.
 
 // Ocupación media (%) de Forma Lavapiés, de 6:00 a 23:30, cada media hora
@@ -13,19 +14,27 @@ const GIMNASIOS = [
   { id: 'nave', nombre: 'Nave 21', calle: 'Ronda de Valencia', distancia: '1,2 km', aforo: 90, factor: 0.41 },
 ];
 
+// Zonas del gimnasio: cuánto se llena cada una respecto al total
+const ZONAS = [
+  { id: 'pecho', nombre: 'Pecho', peso: 0.98 },
+  { id: 'espalda', nombre: 'Espalda', peso: 0.38 },
+  { id: 'pierna', nombre: 'Pierna', peso: 1.03 },
+  { id: 'hombro', nombre: 'Hombro', peso: 0.66 },
+  { id: 'brazos', nombre: 'Brazos', peso: 0.78 },
+  { id: 'core', nombre: 'Core', peso: 0.45 },
+  { id: 'cardio', nombre: 'Cardio', peso: 0.5 },
+];
+
 const COLOR = { verde: '#3ddc84', amarillo: '#f5b82e', rojo: '#f0544f' };
 const nivel = p => (p < 50 ? 'verde' : p < 80 ? 'amarillo' : 'rojo');
 const TEXTO_ESTADO = { verde: 'Hay sitio', amarillo: 'Se está llenando', rojo: 'Lleno' };
-const TEXTO_PILDORA = {
-  verde: 'Hay sitio · entras sin esperar',
-  amarillo: 'Se está llenando · alguna espera',
-  rojo: 'Lleno · esperarás por las máquinas',
-};
+const TEXTO_ZONA = { verde: 'Máquinas libres', amarillo: 'Alguna espera', rojo: 'Mucha espera' };
+
+const $ = id => document.getElementById(id);
+const todos = sel => document.querySelectorAll(sel);
 
 // ---------- Hora (real o simulada para la demo) ----------
 let horaDemo = localStorage.getItem('aforoya-hora') || '19:00';
-let aviso = JSON.parse(localStorage.getItem('aforoya-aviso') || 'null');
-
 function minutosAhora() {
   if (horaDemo === 'real') {
     const d = new Date();
@@ -36,65 +45,84 @@ function minutosAhora() {
 }
 const formatoHora = min => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
 
-// Ocupación prevista en un minuto del día (interpola entre medias horas)
-function ocupacion(gimnasio, min) {
-  const t = (min - 360) / 30;
-  if (t <= 0) return Math.round(PERFIL[0] * gimnasio.factor);
-  if (t >= PERFIL.length - 1) return Math.round(PERFIL[PERFIL.length - 1] * gimnasio.factor);
-  const i = Math.floor(t);
+// ---------- Cálculo del aforo ----------
+function ocupacion(g, min) {
+  const t = Math.max(0, Math.min(PERFIL.length - 1, (min - 360) / 30));
+  const i = Math.min(Math.floor(t), PERFIL.length - 2);
   const v = PERFIL[i] + (PERFIL[i + 1] - PERFIL[i]) * (t - i);
-  return Math.min(100, Math.round(v * gimnasio.factor));
+  return Math.min(100, Math.round(v * g.factor));
 }
 
-// Primera media hora a partir de ahora con aforo verde
-function mejorHora(gimnasio, ahora) {
-  if (nivel(ocupacion(gimnasio, ahora)) === 'verde') return { min: ahora, pct: ocupacion(gimnasio, ahora), ya: true };
+let vaiven = {};          // pequeño movimiento "en directo" por gimnasio
+let dentro = null;        // { grupos: [...], desde: ms, zonaPct } mientras Lucía está dentro
+
+function enDirecto(g) {
+  let p = ocupacion(g, minutosAhora()) + (vaiven[g.id] || 0);
+  if (dentro && g.mio) p += Math.round(100 / g.aforo); // tu entrada también cuenta
+  return Math.max(0, Math.min(100, p));
+}
+const pctZona = (z, total) => Math.max(0, Math.min(100, Math.round(total * z.peso)));
+
+function mejorHora(g, ahora) {
   for (let m = Math.ceil(ahora / 30) * 30; m <= 23 * 60; m += 30) {
-    const p = ocupacion(gimnasio, m);
-    if (nivel(p) === 'verde') return { min: m, pct: p, ya: false };
+    const p = ocupacion(g, m);
+    if (nivel(p) === 'verde') return { min: m, pct: p };
   }
   return null;
 }
 
-// ---------- Utilidades de animación ----------
-const salida = t => 1 - Math.pow(1 - t, 3);
+// ---------- Animaciones pequeñas ----------
+const suaviza = t => 1 - Math.pow(1 - t, 3);
+const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function cuenta(el, hasta, sufijo = ' %') {
   const desde = Number(el.dataset.valor || 0);
   el.dataset.valor = hasta;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || desde === hasta) {
-    el.textContent = hasta + sufijo;
-    return;
-  }
+  if (sinMovimiento() || desde === hasta) { el.textContent = hasta + sufijo; return; }
   const inicio = performance.now();
   const paso = ahora => {
     const k = Math.min(1, (ahora - inicio) / 700);
-    el.textContent = Math.round(desde + (hasta - desde) * salida(k)) + sufijo;
+    el.textContent = Math.round(desde + (hasta - desde) * suaviza(k)) + sufijo;
     if (k < 1) requestAnimationFrame(paso);
   };
   requestAnimationFrame(paso);
 }
 function pintaArco(arco, pct) {
-  const r = Number(arco.getAttribute('r'));
-  const largo = 2 * Math.PI * r;
+  const largo = 2 * Math.PI * Number(arco.getAttribute('r'));
   arco.style.strokeDasharray = largo;
   if (!arco.style.strokeDashoffset) arco.style.strokeDashoffset = largo;
   requestAnimationFrame(() => { arco.style.strokeDashoffset = largo * (1 - pct / 100); });
 }
+function vibra(patron) { if (navigator.vibrate) navigator.vibrate(patron); }
 
-const $ = id => document.getElementById(id);
+// ---------- Zonas (se reutiliza en el gimnasio y dentro) ----------
+function pintaZonas(contenedor, total, excluir = []) {
+  const lista = ZONAS.filter(z => !excluir.includes(z.id));
+  if (contenedor.children.length !== lista.length) {
+    contenedor.innerHTML = lista.map(z => `<div class="zona" data-id="${z.id}">
+      <div class="zona-fila"><span>${z.nombre}</span><span></span></div>
+      <div class="zona-pista"><div class="zona-relleno" style="--v:0"></div></div></div>`).join('');
+  }
+  requestAnimationFrame(() => {
+    [...contenedor.children].forEach(el => {
+      const z = ZONAS.find(x => x.id === el.dataset.id);
+      const p = pctZona(z, total);
+      el.querySelector('.zona-fila span:last-child').textContent = p + ' %';
+      const r = el.querySelector('.zona-relleno');
+      r.style.setProperty('--c', COLOR[nivel(p)]);
+      r.style.setProperty('--v', Math.max(0.03, p / 100));
+    });
+  });
+}
+
+// ---------- 1. Inicio ----------
 const mio = GIMNASIOS.find(g => g.mio);
-let actual = mio;      // gimnasio abierto en el detalle
-let vaivén = {};        // pequeño movimiento "en directo" por gimnasio
+let actual = mio;
 
-const ocupacionEnDirecto = g => Math.max(0, Math.min(100, ocupacion(g, minutosAhora()) + (vaivén[g.id] || 0)));
+function pintaHora() { todos('.hora').forEach(h => { h.textContent = formatoHora(minutosAhora()); }); }
 
-// ---------- Pantalla de inicio ----------
 function pintaInicio() {
-  const ahora = minutosAhora();
-  $('hora').textContent = formatoHora(ahora);
-  $('hora-2').textContent = formatoHora(ahora);
-
-  const p = ocupacionEnDirecto(mio);
+  pintaHora();
+  const p = enDirecto(mio);
   const n = nivel(p);
   $('mi-gimnasio').style.setProperty('--estado', COLOR[n]);
   $('estado-mio').textContent = TEXTO_ESTADO[n];
@@ -107,8 +135,7 @@ function pintaInicio() {
       const li = document.createElement('li');
       li.className = 'escalona';
       li.style.setProperty('--i', i + 1);
-      li.innerHTML = `<button class="fila" data-id="${g.id}">
-        <span class="punto"></span>
+      li.innerHTML = `<button class="fila" data-id="${g.id}"><span class="punto"></span>
         <span class="fila-texto"><b>${g.nombre}</b><span>${g.calle} · ${g.distancia}</span></span>
         <span class="fila-pct"></span></button>`;
       lista.appendChild(li);
@@ -116,41 +143,32 @@ function pintaInicio() {
   }
   lista.querySelectorAll('.fila').forEach(fila => {
     const g = GIMNASIOS.find(x => x.id === fila.dataset.id);
-    const pg = ocupacionEnDirecto(g);
+    const pg = enDirecto(g);
     fila.querySelector('.punto').style.background = COLOR[nivel(pg)];
     fila.querySelector('.fila-pct').textContent = pg + ' %';
   });
-
-  const chip = $('aviso-chip');
-  if (aviso) {
-    $('aviso-chip-texto').textContent = `Te avisamos a las ${formatoHora(aviso.min)} · ${GIMNASIOS.find(g => g.id === aviso.id).nombre}`;
-    chip.hidden = false;
-  } else {
-    chip.hidden = true;
-  }
 }
 
-// ---------- Pantalla de detalle ----------
+// ---------- 2. Gimnasio ----------
 function pintaDetalle() {
   const g = actual;
   const ahora = minutosAhora();
-  const p = ocupacionEnDirecto(g);
+  const p = enDirecto(g);
   const n = nivel(p);
-  const detalle = $('detalle');
-  detalle.style.setProperty('--estado', COLOR[n]);
-
+  $('detalle').style.setProperty('--estado', COLOR[n]);
   $('nombre-detalle').textContent = g.nombre;
   $('calle-detalle').textContent = `${g.calle} · ${g.distancia}`;
   cuenta($('pct-grande'), p);
   $('personas').textContent = `${Math.round(g.aforo * p / 100)} de ${g.aforo} personas`;
-  $('pildora').textContent = TEXTO_PILDORA[n];
+  $('pildora').textContent = TEXTO_ESTADO[n];
   pintaArco($('arco-grande'), p);
+  pintaZonas($('zonas'), p);
 
-  // Barras de 17:00 a 22:30
+  // Previsión de 17:00 a 22:30
   const barras = $('barras');
   const horas = $('horas');
-  const mejor = mejorHora(g, ahora);
-  const desde = 17 * 60;
+  const mejor = nivel(p) === 'verde' ? null : mejorHora(g, ahora);
+  $('mejor').textContent = mejor ? `Mejor a las ${formatoHora(mejor.min)} · ${mejor.pct} %` : 'Ahora es buen momento';
   if (!barras.children.length) {
     for (let i = 0; i < 12; i++) {
       barras.appendChild(Object.assign(document.createElement('div'), { className: 'barra' }));
@@ -158,129 +176,203 @@ function pintaDetalle() {
     }
   }
   [...barras.children].forEach((b, i) => {
-    const m = desde + i * 30;
+    const m = 17 * 60 + i * 30;
     const v = ocupacion(g, m);
+    const esAhora = ahora >= m && ahora < m + 30;
+    const esMejor = !!mejor && mejor.min === m;
     b.style.setProperty('--c', COLOR[nivel(v)]);
     b.style.setProperty('--v', Math.max(0.06, v / 100));
-    const esAhora = ahora >= m && ahora < m + 30;
     b.classList.toggle('ahora', esAhora);
-    b.classList.toggle('mejor', !!mejor && !mejor.ya && mejor.min === m);
+    b.classList.toggle('mejor', esMejor);
     const h = horas.children[i];
-    h.textContent = i % 2 === 0 ? String(m / 60) : '';
-    h.classList.toggle('marca', esAhora || (!!mejor && mejor.min === m));
-    if (esAhora) h.textContent = 'Ahora';
-    else if (mejor && !mejor.ya && mejor.min === m) h.textContent = formatoHora(m);
+    h.classList.toggle('marca', esAhora || esMejor);
+    h.textContent = esAhora ? 'Ahora' : esMejor ? formatoHora(m) : (i % 2 === 0 ? String(m / 60) : '');
   });
-
-  const boton = $('avisame');
-  if (mejor && mejor.ya) {
-    $('mejor-hora').textContent = 'Ahora es buen momento';
-    $('mejor-pct').textContent = `${p} % · entras sin esperar`;
-    boton.textContent = 'Voy ahora';
-    boton.dataset.modo = 'ya';
-  } else if (mejor) {
-    $('mejor-hora').textContent = `Mejor a las ${formatoHora(mejor.min)}`;
-    $('mejor-pct').textContent = `${mejor.pct} % previsto · entras sin esperar`;
-    boton.textContent = `Avísame a las ${formatoHora(mejor.min)}`;
-    boton.dataset.modo = 'aviso';
-    boton.dataset.min = mejor.min;
-  }
+  // Que las etiquetas marcadas no se pisen con las vecinas
+  [...horas.children].forEach((h, i) => {
+    const vecinaMarcada = [i - 1, i + 1].some(j => horas.children[j] && horas.children[j].classList.contains('marca'));
+    if (vecinaMarcada && !h.classList.contains('marca')) h.textContent = '';
+  });
 }
 
-// ---------- Navegación ----------
-function abreDetalle(g) {
-  actual = g;
-  const inicio = $('inicio');
-  const detalle = $('detalle');
-  detalle.classList.add('fuera-der');
-  detalle.hidden = false;
-  $('arco-grande').style.strokeDashoffset = '';
-  $('pct-grande').dataset.valor = 0;
-  pintaDetalle();
-  [...$('barras').children].forEach(b => b.style.setProperty('--v', 0.06));
+// ---------- Navegación entre pantallas ----------
+let pantallaActual = 'inicio';
+function irA(destino, atras = false) {
+  const desde = $(pantallaActual);
+  const hacia = $(destino);
+  if (desde === hacia) return;
+  hacia.scrollTop = 0;
+  hacia.classList.toggle('fuera-der', !atras);
+  hacia.classList.toggle('fuera-izq', atras);
+  hacia.hidden = false;
+  pintaPantalla(destino, true);
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    detalle.classList.remove('fuera-der');
-    inicio.classList.add('fuera-izq');
-    setTimeout(pintaDetalle, 120);
+    hacia.classList.remove('fuera-der', 'fuera-izq');
+    desde.classList.add(atras ? 'fuera-der' : 'fuera-izq');
   }));
-  setTimeout(() => { inicio.hidden = true; }, 330);
+  const anterior = pantallaActual;
+  pantallaActual = destino;
+  setTimeout(() => {
+    if (pantallaActual !== anterior) {
+      desde.hidden = true;
+      desde.classList.remove('fuera-der', 'fuera-izq');
+    }
+  }, 340);
 }
 
-function vuelveInicio() {
-  const inicio = $('inicio');
-  const detalle = $('detalle');
-  inicio.hidden = false;
-  pintaInicio();
-  requestAnimationFrame(() => {
-    inicio.classList.remove('fuera-izq');
-    detalle.classList.add('fuera-der');
-  });
-  setTimeout(() => { detalle.hidden = true; detalle.classList.remove('fuera-der'); }, 330);
+function pintaPantalla(nombre, entrando = false) {
+  if (nombre === 'inicio') pintaInicio();
+  if (nombre === 'detalle') {
+    if (entrando) {
+      $('arco-grande').style.strokeDashoffset = '';
+      $('pct-grande').dataset.valor = 0;
+      todos('#barras .barra').forEach(b => b.style.setProperty('--v', 0.06));
+      todos('#zonas .zona-relleno').forEach(r => r.style.setProperty('--v', 0.03));
+      pintaHora();
+      setTimeout(pintaDetalle, 140);
+    } else {
+      pintaDetalle();
+    }
+  }
+  if (nombre === 'dentro') pintaDentro(entrando);
 }
 
-// ---------- Hoja de confirmación ----------
-function abreHoja(titulo, texto) {
-  $('hoja-titulo').textContent = titulo;
-  $('hoja-texto').textContent = texto;
-  const hoja = $('hoja');
+// ---------- Hojas inferiores ----------
+function abreHoja(id) {
+  const hoja = $(id);
   $('velo').hidden = false;
   hoja.hidden = false;
   hoja.classList.remove('abierta');
   void hoja.offsetWidth;
   hoja.classList.add('abierta');
-  $('hecho').focus({ preventScroll: true });
 }
-function cierraHoja() {
-  $('hoja').hidden = true;
+function cierraHojas() {
+  todos('.hoja').forEach(h => { h.hidden = true; });
   $('velo').hidden = true;
-  vuelveInicio();
 }
 
-$('avisame').addEventListener('click', () => {
-  const boton = $('avisame');
-  if (navigator.vibrate) navigator.vibrate(12);
-  if (boton.dataset.modo === 'ya') {
-    abreHoja('¡A entrenar!', `${actual.nombre} está en verde ahora mismo. Entras sin esperar.`);
-    return;
-  }
-  const min = Number(boton.dataset.min);
-  aviso = { id: actual.id, min };
-  localStorage.setItem('aforoya-aviso', JSON.stringify(aviso));
-  abreHoja(`Te avisamos a las ${formatoHora(min)}`, `Cuando ${actual.nombre} esté en verde te llega una notificación.`);
+// ---------- 3. Entrar: elegir grupo muscular ----------
+let elegidos = [];
+function preparaGrupos() {
+  const total = enDirecto(actual);
+  $('grupos').innerHTML = ZONAS.map(z => {
+    const p = pctZona(z, total);
+    return `<button class="grupo" data-id="${z.id}" aria-pressed="false">
+      <span>${z.nombre}</span>
+      <span class="grupo-pct"><span class="punto" style="background:${COLOR[nivel(p)]}"></span>${p} %</span></button>`;
+  }).join('');
+  elegidos = [];
+  actualizaBotonEntrada();
+}
+function actualizaBotonEntrada() {
+  const b = $('confirmar-entrada');
+  b.disabled = elegidos.length === 0;
+  b.textContent = elegidos.length === 0 ? 'Elige al menos uno'
+    : `Entrar · ${elegidos.map(id => ZONAS.find(z => z.id === id).nombre).join(' y ')}`;
+}
+$('grupos').addEventListener('click', e => {
+  const b = e.target.closest('.grupo');
+  if (!b) return;
+  const id = b.dataset.id;
+  const activo = b.getAttribute('aria-pressed') === 'true';
+  b.setAttribute('aria-pressed', String(!activo));
+  elegidos = activo ? elegidos.filter(x => x !== id) : elegidos.concat(id);
+  vibra(8);
+  actualizaBotonEntrada();
 });
-$('hecho').addEventListener('click', cierraHoja);
-$('velo').addEventListener('click', cierraHoja);
-$('mi-gimnasio').addEventListener('click', () => abreDetalle(mio));
-$('volver').addEventListener('click', vuelveInicio);
+$('entrar').addEventListener('click', () => {
+  vibra(10);
+  preparaGrupos();
+  abreHoja('hoja-grupos');
+});
+$('confirmar-entrada').addEventListener('click', () => {
+  if (!elegidos.length) return;
+  const total = enDirecto(actual);
+  dentro = {
+    grupos: elegidos.slice(),
+    desde: Date.now(),
+    minutoEntrada: minutosAhora(),
+    zonaPct: Math.round(elegidos.reduce((s, id) => s + pctZona(ZONAS.find(z => z.id === id), total), 0) / elegidos.length),
+  };
+  vibra([12, 40, 12]);
+  cierraHojas();
+  irA('dentro');
+});
+
+// ---------- 4. Dentro del gimnasio ----------
+function textoDuracion(ms) {
+  const s = Math.floor(ms / 1000);
+  const extra = Math.max(0, minutosAhora() - (dentro ? dentro.minutoEntrada : 0)) * 60;
+  const t = s + extra;
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const ss = t % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}
+function pintaDentro(entrando = false) {
+  if (!dentro) return;
+  pintaHora();
+  const total = enDirecto(mio);
+  const nombres = dentro.grupos.map(id => ZONAS.find(z => z.id === id).nombre);
+  $('hoy-entrenas').textContent = `Hoy: ${nombres.join(' y ')}`;
+  $('total-dentro').textContent = `Total ${total} %`;
+  $('cronometro').textContent = textoDuracion(Date.now() - dentro.desde);
+
+  const cont = $('mis-zonas');
+  if (entrando || cont.children.length !== dentro.grupos.length) {
+    cont.innerHTML = dentro.grupos.map((id, i) => {
+      const z = ZONAS.find(x => x.id === id);
+      return `<div class="mi-zona escalona" style="--i:${i}" data-id="${id}">
+        <span class="mi-zona-icono" aria-hidden="true"></span>
+        <span class="mi-zona-texto"><b>${z.nombre}</b><span></span></span>
+        <span class="mi-zona-pct"></span></div>`;
+    }).join('');
+  }
+  [...cont.children].forEach(el => {
+    const z = ZONAS.find(x => x.id === el.dataset.id);
+    const p = pctZona(z, total);
+    el.querySelector('.mi-zona-icono').style.setProperty('--c', COLOR[nivel(p)]);
+    el.querySelector('.mi-zona-icono').style.setProperty('--v', p / 100);
+    el.querySelector('.mi-zona-texto span').textContent = TEXTO_ZONA[nivel(p)];
+    el.querySelector('.mi-zona-pct').textContent = p + ' %';
+  });
+  pintaZonas($('zonas-dentro'), total, dentro.grupos);
+}
+setInterval(() => {
+  if (dentro && pantallaActual === 'dentro') $('cronometro').textContent = textoDuracion(Date.now() - dentro.desde);
+}, 1000);
+
+// ---------- 5. Salir ----------
+$('salir').addEventListener('click', () => {
+  if (!dentro) return;
+  const seg = Math.floor((Date.now() - dentro.desde) / 1000) + Math.max(0, minutosAhora() - dentro.minutoEntrada) * 60;
+  const duracion = Math.max(1, Math.round(seg / 60)) + ' min';
+  const nombres = dentro.grupos.map(id => ZONAS.find(z => z.id === id).nombre);
+  dentro = null; // al salir dejas de contar en el aforo
+  const total = enDirecto(mio);
+  $('cifra-tiempo').textContent = duracion;
+  $('cifra-espera').textContent = '0 min';
+  $('texto-salida').textContent = `Has entrenado ${nombres.join(' y ')}. Al salir, el aforo de ${mio.nombre} baja a ${total} %.`;
+  vibra([12, 40, 12]);
+  abreHoja('hoja-salida');
+});
+$('terminar').addEventListener('click', () => {
+  cierraHojas();
+  irA('inicio', true);
+});
+
+// ---------- Eventos de navegación ----------
+$('mi-gimnasio').addEventListener('click', () => { actual = mio; irA('detalle'); });
 $('lista').addEventListener('click', e => {
   const fila = e.target.closest('.fila');
-  if (fila) abreDetalle(GIMNASIOS.find(g => g.id === fila.dataset.id));
+  if (fila) { actual = GIMNASIOS.find(g => g.id === fila.dataset.id); irA('detalle'); }
 });
+todos('[data-volver]').forEach(b => b.addEventListener('click', () => irA('inicio', true)));
+$('velo').addEventListener('click', () => { if (!$('hoja-grupos').hidden) cierraHojas(); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    if (!$('hoja').hidden) cierraHoja();
-    else if (!$('detalle').hidden) vuelveInicio();
-  }
-});
-
-// ---------- Notificación simulada ----------
-let temporizadorNotif;
-function compruebaAviso() {
-  if (!aviso || minutosAhora() < aviso.min) return;
-  const g = GIMNASIOS.find(x => x.id === aviso.id);
-  $('notif-texto').textContent = `${g.nombre} está en verde: ${ocupacion(g, minutosAhora())} %. ¡Es tu momento!`;
-  aviso = null;
-  localStorage.removeItem('aforoya-aviso');
-  setTimeout(() => {
-    $('notificacion').hidden = false;
-    if (navigator.vibrate) navigator.vibrate([20, 60, 20]);
-  }, 600);
-  clearTimeout(temporizadorNotif);
-  temporizadorNotif = setTimeout(() => { $('notificacion').hidden = true; }, 6500);
-}
-$('notificacion').addEventListener('click', () => {
-  $('notificacion').hidden = true;
-  abreDetalle(GIMNASIOS.find(g => g.mio));
+  if (e.key !== 'Escape') return;
+  if (!$('hoja-grupos').hidden) cierraHojas();
+  else if (pantallaActual === 'detalle') irA('inicio', true);
 });
 
 // ---------- Panel de demo: 3 toques en el logo ----------
@@ -288,13 +380,10 @@ let toques = [];
 $('logo').addEventListener('click', () => {
   const ahora = Date.now();
   toques = toques.filter(t => ahora - t < 700).concat(ahora);
-  if (toques.length >= 3) {
-    toques = [];
-    $('panel-demo').hidden = !$('panel-demo').hidden;
-  }
+  if (toques.length >= 3) { toques = []; $('panel-demo').hidden = !$('panel-demo').hidden; }
 });
 function marcaHoraElegida() {
-  document.querySelectorAll('.opciones-hora button').forEach(b => b.classList.toggle('elegida', b.dataset.hora === horaDemo));
+  todos('.opciones-hora button').forEach(b => b.classList.toggle('elegida', b.dataset.hora === horaDemo));
 }
 document.querySelector('.opciones-hora').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -302,40 +391,29 @@ document.querySelector('.opciones-hora').addEventListener('click', e => {
   horaDemo = b.dataset.hora;
   localStorage.setItem('aforoya-hora', horaDemo);
   marcaHoraElegida();
-  vaivén = {};
-  pintaInicio();
-  if (!$('detalle').hidden) pintaDetalle();
+  vaiven = {};
+  pintaPantalla(pantallaActual);
   setTimeout(() => { $('panel-demo').hidden = true; }, 250);
-  compruebaAviso();
 });
 $('reiniciar').addEventListener('click', () => {
-  aviso = null;
-  localStorage.removeItem('aforoya-aviso');
   horaDemo = '19:00';
   localStorage.setItem('aforoya-hora', horaDemo);
+  dentro = null;
+  vaiven = {};
   marcaHoraElegida();
-  $('notificacion').hidden = true;
-  if (!$('detalle').hidden) vuelveInicio();
-  pintaInicio();
+  cierraHojas();
+  if (pantallaActual !== 'inicio') irA('inicio', true); else pintaInicio();
   $('panel-demo').hidden = true;
 });
 
 // ---------- "En directo": cada pocos segundos entra o sale alguien ----------
 setInterval(() => {
   GIMNASIOS.forEach(g => {
-    const v = (vaivén[g.id] || 0) + (Math.random() < 0.5 ? -1 : 1);
-    vaivén[g.id] = Math.max(-2, Math.min(2, v));
+    vaiven[g.id] = Math.max(-2, Math.min(2, (vaiven[g.id] || 0) + (Math.random() < 0.5 ? -1 : 1)));
   });
-  if (!$('inicio').hidden) pintaInicio();
-  if (!$('detalle').hidden) {
-    const p = ocupacionEnDirecto(actual);
-    cuenta($('pct-grande'), p);
-    $('personas').textContent = `${Math.round(actual.aforo * p / 100)} de ${actual.aforo} personas`;
-    pintaArco($('arco-grande'), p);
-  }
-  compruebaAviso();
+  if (!$('hoja-grupos').hidden || !$('hoja-salida').hidden) return;
+  pintaPantalla(pantallaActual);
 }, 4000);
 
 marcaHoraElegida();
 pintaInicio();
-compruebaAviso();

@@ -19,13 +19,13 @@
 <body>
 <div class="telefono">
 
-  <!-- Pantalla 1: inicio -->
+  <!-- 1. Inicio -->
   <main class="pantalla activa" id="inicio" aria-labelledby="saludo">
     <header class="cabecera">
       <button class="logo" id="logo" aria-label="AforoYa">
         <span class="punto verde"></span><span class="punto amarillo"></span><span class="punto rojo"></span>
       </button>
-      <span class="hora" id="hora">19:00</span>
+      <span class="hora">19:00</span>
     </header>
 
     <section class="saludo">
@@ -44,18 +44,13 @@
           <span class="anillo-mini-valor" id="pct-mini">0 %</span>
         </div>
         <div class="tarjeta-texto">
-          <h2 id="nombre-mio">Forma Lavapiés</h2>
-          <p class="suave" id="calle-mio">C/ de Argumosa · 400 m</p>
+          <h2>Forma Lavapiés</h2>
+          <p class="suave">C/ de Argumosa · 400 m</p>
           <p class="estado" id="estado-mio">Lleno</p>
         </div>
       </div>
-      <span class="ver-mas">Ver previsión <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      <span class="ver-mas">Ver aforo por zonas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
     </button>
-
-    <div class="aviso-chip" id="aviso-chip" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-      <span id="aviso-chip-texto">Te avisamos a las 20:30</span>
-    </div>
 
     <section class="cerca">
       <h3 class="suave">Cerca de ti</h3>
@@ -63,13 +58,13 @@
     </section>
   </main>
 
-  <!-- Pantalla 2: detalle y previsión -->
+  <!-- 2. Gimnasio: aforo en directo, zonas y previsión -->
   <main class="pantalla" id="detalle" aria-labelledby="nombre-detalle" hidden>
     <header class="cabecera">
-      <button class="volver" id="volver" aria-label="Volver">
+      <button class="volver" data-volver aria-label="Volver">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
-      <span class="hora" id="hora-2">19:00</span>
+      <span class="hora">19:00</span>
     </header>
 
     <section class="detalle-cabeza">
@@ -77,54 +72,96 @@
       <p class="suave" id="calle-detalle">C/ de Argumosa · 400 m</p>
     </section>
 
-    <section class="anillo-grande">
-      <svg viewBox="0 0 240 240" aria-hidden="true"><circle class="pista" cx="120" cy="120" r="100"/><circle class="arco" id="arco-grande" cx="120" cy="120" r="100"/></svg>
-      <div class="anillo-centro">
-        <span class="anillo-valor" id="pct-grande">0 %</span>
-        <span class="suave" id="personas">0 de 60 personas</span>
+    <section class="resumen">
+      <div class="anillo-grande">
+        <svg viewBox="0 0 240 240" aria-hidden="true"><circle class="pista" cx="120" cy="120" r="100"/><circle class="arco" id="arco-grande" cx="120" cy="120" r="100"/></svg>
+        <div class="anillo-centro"><span class="anillo-valor" id="pct-grande">0 %</span></div>
+      </div>
+      <div class="resumen-texto">
+        <span class="en-directo"><span class="latido"></span>En directo</span>
+        <p class="personas" id="personas">0 de 60 personas</p>
+        <p class="pildora" id="pildora">Lleno</p>
       </div>
     </section>
-    <p class="pildora" id="pildora">Lleno · esperarás por las máquinas</p>
 
-    <section class="prevision">
-      <div class="prevision-cabeza">
-        <h3>Hoy por la tarde</h3>
-        <span class="suave">Según los últimos 7 días</span>
-      </div>
+    <section class="bloque">
+      <div class="bloque-cabeza"><h3>Por zonas</h3><span class="suave">Ahora</span></div>
+      <div class="zonas" id="zonas"></div>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-cabeza"><h3>Previsión de hoy</h3><span class="suave" id="mejor">Mejor a las 20:30</span></div>
       <div class="barras" id="barras" role="img" aria-label="Previsión de aforo por horas"></div>
       <div class="horas" id="horas"></div>
     </section>
 
-    <div class="recomendacion" id="recomendacion">
-      <span class="punto verde grande"></span>
-      <p><b id="mejor-hora">Mejor a las 20:30</b><br><span class="suave" id="mejor-pct">35 % previsto · entras sin esperar</span></p>
-    </div>
-
     <div class="pie-accion">
-      <button class="boton-principal" id="avisame">Avísame a las 20:30</button>
+      <button class="boton-principal" id="entrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+        Entrar al gimnasio
+      </button>
     </div>
   </main>
 
-  <!-- Hoja: confirmación -->
+  <!-- 3. Dentro del gimnasio -->
+  <main class="pantalla" id="dentro" aria-labelledby="titulo-dentro" hidden>
+    <header class="cabecera">
+      <span class="en-directo"><span class="latido"></span>Estás dentro</span>
+      <span class="hora">19:00</span>
+    </header>
+
+    <section class="dentro-cabeza">
+      <p class="suave">Forma Lavapiés</p>
+      <h1 id="titulo-dentro">A entrenar</h1>
+      <p class="cronometro" id="cronometro">00:00</p>
+      <p class="suave" id="hoy-entrenas">Hoy: Espalda</p>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-cabeza"><h3>Tus zonas</h3><span class="suave">En directo</span></div>
+      <div class="mis-zonas" id="mis-zonas"></div>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-cabeza"><h3>Resto del gimnasio</h3><span class="suave" id="total-dentro">92 %</span></div>
+      <div class="zonas compactas" id="zonas-dentro"></div>
+    </section>
+
+    <div class="pie-accion">
+      <button class="boton-principal boton-salir" id="salir">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Salir del gimnasio
+      </button>
+    </div>
+  </main>
+
+  <!-- Hojas inferiores -->
   <div class="velo" id="velo" hidden></div>
-  <section class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo" hidden>
+
+  <section class="hoja" id="hoja-grupos" role="dialog" aria-modal="true" aria-labelledby="titulo-grupos" hidden>
+    <div class="asa"></div>
+    <h2 id="titulo-grupos">¿Qué vas a entrenar?</h2>
+    <p class="suave">Toca uno o varios. Así sabemos cómo está cada zona.</p>
+    <div class="grupos" id="grupos"></div>
+    <button class="boton-principal" id="confirmar-entrada" disabled>Elige al menos uno</button>
+  </section>
+
+  <section class="hoja" id="hoja-salida" role="dialog" aria-modal="true" aria-labelledby="titulo-salida" hidden>
     <div class="asa"></div>
     <div class="check">
       <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg>
     </div>
-    <h2 id="hoja-titulo">Te avisamos a las 20:30</h2>
-    <p class="suave" id="hoja-texto">Cuando Forma Lavapiés esté en verde te llega una notificación.</p>
+    <h2 id="titulo-salida">¡Buen entreno, Lucía!</h2>
+    <div class="cifras">
+      <div><b id="cifra-tiempo">48 min</b><span>entrenando</span></div>
+      <div><b id="cifra-espera">0 min</b><span>esperando</span></div>
+    </div>
+    <p class="suave" id="texto-salida">Has entrenado Espalda. Al salir, el aforo baja a 91 %.</p>
     <p class="lema">Entrena sin esperas.</p>
-    <button class="boton-principal" id="hecho">Hecho</button>
+    <button class="boton-principal" id="terminar">Volver al inicio</button>
   </section>
 
-  <!-- Notificación simulada -->
-  <div class="notificacion" id="notificacion" role="status" hidden>
-    <span class="notif-icono"><span class="punto verde"></span></span>
-    <div><b>AforoYa · ahora</b><p id="notif-texto">Forma Lavapiés está en verde: 35 %. ¡Es tu momento!</p></div>
-  </div>
-
-  <!-- Panel de demo (3 toques en el logo) -->
+  <!-- Panel de demo: 3 toques en el logo -->
   <section class="panel-demo" id="panel-demo" hidden>
     <p class="suave">Modo demo · hora simulada</p>
     <div class="opciones-hora">
