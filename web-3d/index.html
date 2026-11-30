@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es" class="w3d-loading" data-luz="ambar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AforoYa · Tu gimnasio, sin colas</title>
+  <meta name="description" content="AforoYa lee los tornos de tu gimnasio y muestra el aforo en directo con un semáforo. Tus socios eligen la hora tranquila y tu sala deja de colapsar a las siete.">
+  <meta name="theme-color" content="#0f2a1c">
+  <meta property="og:title" content="AforoYa · Tu gimnasio, sin colas">
+  <meta property="og:description" content="El aforo de tu gimnasio en directo, con un semáforo que entiende cualquiera.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='2' width='14' height='28' rx='5' fill='%2314532d'/%3E%3Ccircle cx='16' cy='9' r='3.2' fill='%23e5484d'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23f5b700'/%3E%3Ccircle cx='16' cy='23' r='3.2' fill='%232fd27a'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('w3d-js');
+    var c = navigator.connection; if (c && (c.saveData || /(^|-)2g/.test(c.effectiveType || ''))) document.documentElement.classList.add('w3d-lite');</script>
+  <link rel="stylesheet" href="fonts/fuentes.css">
+  <link rel="stylesheet" href="web3d.css">
+</head>
+<body>
+
+  <!-- Loader: espera a la letra y a que la escena 3D esté compilada -->
+  <div class="w3d-loader" id="w3dLoader" role="status" aria-live="polite">
+    <div class="w3d-loader-inner">
+      <svg class="loader-semaforo" viewBox="0 0 20 40" aria-hidden="true"><rect x="1" y="1" width="18" height="38" rx="6"/><circle class="l-r" cx="10" cy="10" r="4"/><circle class="l-a" cx="10" cy="20" r="4"/><circle class="l-v" cx="10" cy="30" r="4"/></svg>
+      <div class="w3d-loader-mark">AforoYa</div>
+      <div class="w3d-loader-bar"><span id="w3dLoaderFill"></span></div>
+      <div class="w3d-loader-label" id="w3dLoaderLabel">00%</div>
+    </div>
+  </div>
+
+  <canvas id="escena" aria-hidden="true"></canvas>
+
+  <header class="w3d-nav">
+    <a class="w3d-logo" href="#top" aria-label="AforoYa, inicio">
+      <svg class="marca-icono" viewBox="0 0 20 40" aria-hidden="true"><rect x="1" y="1" width="18" height="38" rx="6"/><circle class="l-r" cx="10" cy="10" r="4"/><circle class="l-a" cx="10" cy="20" r="4"/><circle class="l-v" cx="10" cy="30" r="4"/></svg>
+      <span>AforoYa</span>
+    </a>
+    <nav aria-label="Secciones">
+      <a href="#semaforo">El semáforo</a>
+      <a href="#torno">Cómo funciona</a>
+      <a href="#para-ti">Para tu gimnasio</a>
+    </nav>
+    <a class="w3d-btn" href="#contacto">Pide una demo <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <!-- Hora y aforo de la escena (datos simulados) -->
+  <div class="hud" id="hud" data-estado="ambar" aria-hidden="true">
+    <span class="hud-punto"></span>
+    <span class="hud-sitio">Forma Lavapiés</span>
+    <span class="hud-sep">/</span>
+    <span id="hud-hora">18:15</span>
+    <span class="hud-sep">/</span>
+    <span id="hud-pct">71 %</span>
+    <span class="hud-estado" id="hud-estado">Se llena</span>
+  </div>
+
+  <aside class="w3d-rail" aria-hidden="true"><i data-w3d-rail></i><span data-w3d-pct>00</span></aside>
+
+  <main id="top">
+
+    <!-- CAPÍTULO 1 · Llegas a las siete: cola en la puerta, el semáforo se pone rojo -->
+    <section class="w3d-track" id="llegas" data-w3d style="--track:520vh" aria-label="Llegas al gimnasio en hora punta">
+      <div class="w3d-stage">
+        <div class="w3d-shade"></div>
+        <div class="w3d-cap w3d-cap--center" data-in="0" data-out="0.22">
+          <p class="w3d-label">Martes · 18:15 · Forma Lavapiés</p>
+          <h1 class="w3d-title" data-split>Llegan. Esperan. <em>Se van.</em></h1>
+          <p class="w3d-label desliza">Desliza y mira cómo se llena <i aria-hidden="true"></i></p>
+        </div>
+        <div class="w3d-cap w3d-cap--left" data-in="0.28" data-out="0.56" data-blur>
+          <p class="w3d-label">01 / La puerta</p>
+          <h2 class="w3d-h" data-split>Cola <em>antes</em> de entrar.</h2>
+          <p class="w3d-body">A las siete de la tarde, tus socios no saben cuánta gente hay en la sala hasta que cruzan el torno.</p>
+        </div>
+        <div class="w3d-cap w3d-cap--right" data-in="0.62" data-out="0.98" data-blur>
+          <p class="w3d-label">Para entonces</p>
+          <h2 class="w3d-h" data-split>Ya es <em>tarde.</em></h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 2 · Dentro: una cola en cada máquina (cifras de la encuesta) -->
+    <section class="w3d-track" id="dentro" data-w3d data-lead="1" style="--track:520vh" aria-label="Dentro del gimnasio">
+      <div class="w3d-stage">
+        <div class="w3d-shade"></div>
+        <div class="w3d-cap w3d-cap--left" data-in="0.22" data-out="0.44" data-blur>
+          <p class="w3d-label">02 / Dentro</p>
+          <p class="cifra">85<small>%</small></p>
+          <p class="w3d-body">se ha encontrado el gimnasio <mark>lleno</mark> en el último mes.</p>
+        </div>
+        <div class="w3d-cap w3d-cap--right" data-in="0.48" data-out="0.7" data-blur>
+          <p class="cifra">80<small>%</small></p>
+          <p class="w3d-body">ha tenido que <mark>esperar</mark> por una máquina.</p>
+        </div>
+        <div class="w3d-cap w3d-cap--left" data-in="0.74" data-out="0.98" data-blur>
+          <p class="cifra">65<small>%</small></p>
+          <p class="w3d-body">entrena entre las <mark>18:00 y las 21:00</mark>. Todos a la vez.</p>
+          <p class="w3d-label fuente">Encuesta de AforoYa a 20 personas que entrenan, octubre de 2026</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 3 · El giro: la cámara sale, el semáforo pasa a verde -->
+    <section class="w3d-track" id="giro" data-w3d data-lead="1" style="--track:560vh" aria-label="El giro">
+      <div class="w3d-stage">
+        <div class="w3d-shade"></div>
+        <div class="w3d-cap w3d-cap--center w3d-cap--alto" data-in="0.2" data-out="0.42" data-blur>
+          <h2 class="w3d-h" data-split>Y no es culpa de nadie: <em>nadie ve lo que pasa dentro.</em></h2>
+        </div>
+        <div class="w3d-cap w3d-cap--center" data-in="0.46" data-out="0.7">
+          <p class="w3d-label">Por eso hemos creado</p>
+          <h2 class="w3d-title marca-grande" data-split>Aforo<em>Ya</em></h2>
+        </div>
+        <div class="w3d-cap w3d-cap--left" data-in="0.74" data-out="0.98" data-blur>
+          <p class="w3d-label">03 / El giro</p>
+          <h2 class="w3d-h" data-split>El aforo en directo, <em>antes de salir de casa.</em></h2>
+          <p class="w3d-body">Leemos los tornos de tu gimnasio y lo mostramos con un semáforo que entiende cualquiera.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 4 · Tres colores (la cámara orbita el semáforo) -->
+    <section class="w3d-track" id="semaforo" data-w3d data-lead="1" style="--track:560vh" aria-label="Qué significa cada color">
+      <div class="w3d-stage">
+        <div class="w3d-shade"></div>
+        <div class="w3d-cap w3d-cap--left" data-in="0.18" data-out="0.32">
+          <p class="w3d-label">04 / El semáforo</p>
+          <h2 class="w3d-title" data-split>Tres colores. <em>Cero dudas.</em></h2>
+        </div>
+        <div class="w3d-cap w3d-cap--left color-verde" data-in="0.33" data-out="0.46" data-blur>
+          <p class="w3d-label"><i class="bola"></i>Verde · menos del 50 %</p>
+          <h2 class="w3d-h" data-split><em>Entra.</em> Hay sitio.</h2>
+        </div>
+        <div class="w3d-cap w3d-cap--right color-ambar" data-in="0.49" data-out="0.7" data-blur>
+          <p class="w3d-label"><i class="bola"></i>Ámbar · del 50 al 79 %</p>
+          <h2 class="w3d-h" data-split>Se va <em>llenando.</em></h2>
+        </div>
+        <div class="w3d-cap w3d-cap--left color-rojo" data-in="0.75" data-out="0.94" data-blur>
+          <p class="w3d-label"><i class="bola"></i>Rojo · 80 % o más</p>
+          <h2 class="w3d-h" data-split>Mejor <em>luego.</em></h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 5 · Del torno al móvil -->
+    <section class="w3d-track" id="torno" data-w3d data-lead="1" style="--track:540vh" aria-label="Cómo funciona">
+      <div class="w3d-stage">
+        <div class="w3d-shade"></div>
+        <div class="w3d-cap w3d-cap--left" data-in="0.18" data-out="0.33">
+          <p class="w3d-label">05 / Cómo funciona</p>
+          <h2 class="w3d-h" data-split>Del torno al móvil en menos de <em>5 segundos.</em></h2>
+        </div>
+        <div class="w3d-cap w3d-cap--left paso" data-in="0.35" data-out="0.52" data-blur>
+          <p class="w3d-label">Paso 1</p>
+          <h3 class="w3d-h3">Tu torno cuenta</h3>
+          <p class="w3d-body">Cada entrada y cada salida. Sin cámaras, sin apps para tu recepción, sin trabajo extra.</p>
+        </div>
+        <div class="w3d-cap w3d-cap--left paso" data-in="0.54" data-out="0.72" data-blur>
+          <p class="w3d-label">Paso 2</p>
+          <h3 class="w3d-h3">El motor calcula</h3>
+          <p class="w3d-body">Aforo en tiempo real, color del semáforo y previsión de las horas tranquilas.</p>
+        </div>
+        <div class="w3d-cap w3d-cap--left paso" data-in="0.74" data-out="0.98" data-blur>
+          <p class="w3d-label">Paso 3</p>
+          <h3 class="w3d-h3">Tus socios lo ven</h3>
+          <p class="w3d-body">En tu web o en tu app. Eligen hora y llegan cuando hay sitio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO 6 · El barrio -->
+    <section class="w3d-track" id="barrio" data-w3d data-lead="1" style="--track:440vh" aria-label="El barrio de gimnasios">
+      <div class="w3d-stage">
+        <div class="w3d-shade"></div>
+        <div class="w3d-cap w3d-cap--left" data-in="0.22" data-out="0.6" data-blur>
+          <p class="w3d-label">06 / El barrio · datos simulados</p>
+          <h2 class="w3d-h" data-split>Tus socios eligen la hora <em>tranquila.</em></h2>
+        </div>
+        <div class="w3d-cap w3d-cap--right" data-in="0.64" data-out="1" data-blur>
+          <p class="w3d-body grande">Con el aforo a la vista, la gente reparte sus visitas. Tú dejas de colapsar a las siete y llenas las mañanas que hoy están vacías.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contenido normal: widget, líneas de negocio y contacto -->
+    <section class="w3d-sec" id="tu-dia">
+      <div class="dos-col">
+        <div>
+          <p class="w3d-label">Pruébalo</p>
+          <h2 class="w3d-big" data-split>El semáforo, <em>a cualquier hora.</em></h2>
+          <p class="texto">Mueve la hora y mira cómo cambia el aforo de un día entre semana. A las siete está en rojo; a las ocho y media ya hay sitio.</p>
+        </div>
+        <div class="widget" role="group" aria-labelledby="w-titulo" data-estado="verde">
+          <div class="widget-cab">
+            <p id="w-titulo" class="widget-nombre">Forma Lavapiés</p>
+            <span class="en-directo"><i></i>Simulación</span>
+          </div>
+          <div class="widget-cuerpo">
+            <p class="widget-pct"><span id="w-pct">23</span><small>%</small></p>
+            <div>
+              <p class="widget-estado" id="w-estado">Entra, hay sitio</p>
+              <p class="widget-personas"><span id="w-personas">14</span> de 60 personas</p>
+            </div>
+          </div>
+          <label class="reloj" for="hora"><span>Mueve la hora</span><output id="hora-txt" for="hora">10:00</output></label>
+          <input id="hora" type="range" min="6" max="23" step="0.25" value="19" aria-describedby="hora-ayuda">
+          <div class="barras" id="barras" aria-hidden="true"></div>
+          <p id="hora-ayuda" class="nota">Curva de un día entre semana, con datos simulados.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="w3d-sec" id="para-ti">
+      <p class="w3d-label">Para tu gimnasio</p>
+      <h2 class="w3d-big" data-split>Un motor. <em>Dos formas de tenerlo.</em></h2>
+      <div class="lineas">
+        <article class="linea-negocio">
+          <h3>¿Tienes una cadena con app?</h3>
+          <p class="linea-grande">Te damos el módulo.</p>
+          <p>Un widget y una API que tu equipo integra en tu propia app. Tus socios ven el aforo de cada sede sin salir de tu marca.</p>
+          <ul>
+            <li>Widget del semáforo listo para integrar</li>
+            <li>API con el aforo de cada sede</li>
+            <li>Licencia mensual con soporte</li>
+          </ul>
+        </article>
+        <article class="linea-negocio">
+          <h3>¿Tienes un gimnasio de barrio?</h3>
+          <p class="linea-grande">Te hacemos la app.</p>
+          <p>Sin equipo técnico y sin líos: tú pones los tornos y nosotros la app con tu nombre, tus colores y el aforo en directo.</p>
+          <ul>
+            <li>App y web con tu marca</li>
+            <li>Conexión con tus tornos</li>
+            <li>Cuota mensual con soporte y mantenimiento</li>
+          </ul>
+        </article>
+      </div>
+      <p class="privacidad">Contamos entradas, no personas: sin nombres, sin cámaras y sin datos personales.</p>
+    </section>
+
+    <section class="w3d-sec centrada" id="contacto">
+      <h2 class="w3d-big" data-split>Tu gimnasio, <em>sin colas.</em></h2>
+      <p class="texto">Déjanos tu contacto y te enseñamos AforoYa funcionando, con el semáforo de tu propio gimnasio.</p>
+      <form class="formulario" id="formulario" novalidate>
+        <div class="campo">
+          <label for="f-gym">Nombre del gimnasio</label>
+          <input id="f-gym" name="gimnasio" type="text" autocomplete="organization" required placeholder="Gimnasio Centro">
+        </div>
+        <div class="campo">
+          <label for="f-mail">Email de contacto</label>
+          <input id="f-mail" name="email" type="email" autocomplete="email" required placeholder="hola@tugimnasio.es">
+        </div>
+        <div class="campo">
+          <label for="f-tipo">Qué tienes</label>
+          <select id="f-tipo" name="tipo">
+            <option value="barrio">Un gimnasio de barrio</option>
+            <option value="cadena">Una cadena con app</option>
+          </select>
+        </div>
+        <button class="w3d-btn ancho" type="submit">Quiero ver la demo <span aria-hidden="true">↗</span></button>
+        <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
+      </form>
+      <p class="demo-vivo">¿Lo quieres ver ya? <a href="https://rafaeljaenhernandez-dev.github.io/PROYECTOS3/clase-gimnasio/pantalla.html" target="_blank" rel="noopener">Abre la demo en directo</a> y entra con tu móvil.</p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p class="pie-marca">AforoYa</p>
+    <p>Rafael Jaén, Iván, Pablo Manzanedo, Jaime, Jorge Mergelina y David · Proyectos III, U-tad, 2026</p>
+    <p class="pie-nota">Proyecto académico. Los aforos de esta página son simulados.</p>
+  </footer>
+
+  <noscript><style>.w3d-loader{display:none}</style></noscript>
+  <!-- app.bundle.js = src/*.js + three.js + Lenis en un solo fichero (npm run build) -->
+  <script src="app.bundle.js" defer></script>
+</body>
+</html>
