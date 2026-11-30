@@ -12,9 +12,9 @@ function azar(semilla) { let s = semilla; return () => { s = (s * 16807) % 21474
 
 const PIELES = ['#f1c7a5', '#e0a982', '#c68863', '#9c6644', '#6f4a33', '#f6d3b8'];
 const PELOS = ['#1d1612', '#3b2a1e', '#6b4a2c', '#a87f4f', '#d8b276', '#111111', '#7a7a7a'];
-const CAMISETAS = ['#2b2f3a', '#e9e7e1', '#38507a', '#7d2c35', '#2f6b4f', '#c9a227', '#5a4a7a', '#d9653b', '#1e1e22', '#8fa6b8'];
+const CAMISETAS = ['#2b2f3a', '#bcb9b1', '#38507a', '#7d2c35', '#2f6b4f', '#c9a227', '#5a4a7a', '#d9653b', '#1e1e22', '#8fa6b8'];
 const PANTALONES = ['#1a1b1f', '#2a2d35', '#3a3f4a', '#23262d', '#4a4f5c', '#2c3a52'];
-const ZAPAS = ['#d8d8d6', '#1b1b1b', '#c9452f', '#3a6fc0', '#bfc2c8', '#2a2a2e'];
+const ZAPAS = ['#a9a8a3', '#1b1b1b', '#a83a28', '#33609f', '#8f9298', '#2a2a2e'];
 
 // Partes: [nombre, geometría, hueso, desplazamiento y, color]
 function geometrias() {

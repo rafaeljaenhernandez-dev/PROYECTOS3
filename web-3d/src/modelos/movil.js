@@ -12,9 +12,9 @@ export function crearMovil() {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
 
-  const cuerpo = new THREE.Mesh(new RoundedBoxGeometry(1.12, 2.3, 0.1, 5, 0.16), new THREE.MeshPhysicalMaterial({ color: '#1a1b1f', roughness: 0.25, metalness: 0.8, clearcoat: 1 }));
+  const cuerpo = new THREE.Mesh(new RoundedBoxGeometry(1.12, 2.3, 0.1, 5, 0.16), new THREE.MeshPhysicalMaterial({ color: '#1a1b1f', roughness: 0.35, metalness: 0.6, clearcoat: 0.5, clearcoatRoughness: 0.3 }));
   grupo.add(cuerpo);
-  const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 2.16), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 2.16), new THREE.MeshBasicMaterial({ map: tex, color: '#d6d6d6' }));
   pantalla.position.z = 0.052; grupo.add(pantalla);
   const isla = new THREE.Mesh(new RoundedBoxGeometry(0.3, 0.08, 0.02, 3, 0.03), new THREE.MeshBasicMaterial({ color: '#000' }));
   isla.position.set(0, 0.99, 0.056); grupo.add(isla);

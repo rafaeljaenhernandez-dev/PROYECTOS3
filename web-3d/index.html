@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add('w3d-js');
     var c = navigator.connection; if (c && (c.saveData || /(^|-)2g/.test(c.effectiveType || ''))) document.documentElement.classList.add('w3d-lite');</script>
   <link rel="stylesheet" href="fonts/fuentes.css">
-  <link rel="stylesheet" href="web3d.css">
+  <link rel="stylesheet" href="web3d.css?v=4">
 </head>
 <body>
 
@@ -271,6 +271,6 @@
 
   <noscript><style>.w3d-loader{display:none}</style></noscript>
   <!-- app.bundle.js = src/*.js + three.js + Lenis en un solo fichero (npm run build) -->
-  <script src="app.bundle.js" defer></script>
+  <script src="app.bundle.js?v=4" defer></script>
 </body>
 </html>

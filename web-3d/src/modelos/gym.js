@@ -11,16 +11,16 @@ export function crearGym() {
   const grupo = new THREE.Group();
   const M = {
     panel: new THREE.MeshStandardMaterial({ color: '#2a2c31', roughness: 0.55, metalness: 0.35 }),
-    alu: new THREE.MeshStandardMaterial({ color: '#9aa0a8', roughness: 0.3, metalness: 0.9 }),
-    vidrio: new THREE.MeshPhysicalMaterial({ color: '#cfe3ea', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.14, envMapIntensity: 1.6, depthWrite: false }),
-    pared: new THREE.MeshStandardMaterial({ color: '#d9d7d1', roughness: 0.9 }),
+    alu: new THREE.MeshStandardMaterial({ color: '#7d828a', roughness: 0.45, metalness: 0.6 }),
+    vidrio: new THREE.MeshPhysicalMaterial({ color: '#b9cbd2', roughness: 0.08, metalness: 0, transparent: true, opacity: 0.08, envMapIntensity: 0.45, depthWrite: false }),
+    pared: new THREE.MeshStandardMaterial({ color: '#a8a59e', roughness: 0.92 }),
     paredOscura: new THREE.MeshStandardMaterial({ color: '#25282d', roughness: 0.85 }),
     negro: new THREE.MeshStandardMaterial({ color: '#141518', roughness: 0.5, metalness: 0.4 }),
-    acero: new THREE.MeshStandardMaterial({ color: '#c7ccd3', roughness: 0.25, metalness: 0.95 }),
+    acero: new THREE.MeshStandardMaterial({ color: '#9da2a9', roughness: 0.38, metalness: 0.8 }),
     goma: new THREE.MeshStandardMaterial({ color: '#0e0f11', roughness: 0.8 }),
     verde: new THREE.MeshStandardMaterial({ color: '#2fd27a', roughness: 0.4, emissive: '#2fd27a', emissiveIntensity: 0.25 }),
-    led: new THREE.MeshBasicMaterial({ color: '#fff7ea' }),
-    espejo: new THREE.MeshStandardMaterial({ color: '#cfd6dc', roughness: 0.02, metalness: 1 }),
+    led: new THREE.MeshBasicMaterial({ color: '#cdc5b6' }),
+    espejo: new THREE.MeshStandardMaterial({ color: '#5d646b', roughness: 0.12, metalness: 1 }),
     tapizado: new THREE.MeshStandardMaterial({ color: '#1c1d20', roughness: 0.6 }),
   };
   const caja = (w, h, d, x, y, z, mat, padre = grupo, r = 0) => {
@@ -54,7 +54,7 @@ export function crearGym() {
   }
   caja(2.4, 0.04, 1.2, 0, 0.02, 0.3, M.goma);                                              // felpudo
   // Letrero retroiluminado y tira de luz
-  const rot = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.03), new THREE.MeshBasicMaterial({ map: letrero('FORMA LAVAPIÉS'), toneMapped: false }));
+  const rot = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.03), new THREE.MeshBasicMaterial({ map: letrero('FORMA LAVAPIÉS'), color: '#c9c7c0' }));
   rot.position.set(0, ALTO - 0.32 + 0.3, 0.41); grupo.add(rot);
   const tira = new THREE.Mesh(new THREE.BoxGeometry(ANCHO, 0.04, 0.04), M.led); tira.position.set(0, ALTO - 1.25 + 0.02, 0.42); grupo.add(tira);
   // Toldillo con focos
@@ -175,7 +175,7 @@ export function crearGym() {
   // Luces de la sala
   const luces = [];
   for (const [x, z] of [[-3.5, -3], [3.5, -3], [0, -8]]) {
-    const l = new THREE.PointLight('#fff2df', 16, 11, 1.3); l.position.set(x, ALTO - 0.2, z); grupo.add(l); luces.push(l);
+    const l = new THREE.PointLight('#fff2df', 9, 11, 1.3); l.position.set(x, ALTO - 0.2, z); grupo.add(l); luces.push(l);
   }
 
   return {

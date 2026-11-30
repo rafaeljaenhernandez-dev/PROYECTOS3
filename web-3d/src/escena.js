@@ -4,7 +4,6 @@
 // 5 el torno manda el dato al móvil (pantalla del MVP) · 6 el barrio con los gimnasios de colores.
 // "story" va de 0 a 6: un punto por capítulo (lo calcula web3d.js).
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -15,6 +14,7 @@ import { crearGym, ALTO } from './modelos/gym.js';
 import { crearCalle } from './modelos/calle.js';
 import { crearMovil } from './modelos/movil.js';
 import { brillo } from './modelos/texturas.js';
+import { entornoNoche } from './modelos/entorno.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -103,7 +103,8 @@ export function crearEscena({ canvas, onProgreso = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, esMovil ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  // Neutral (Khronos PBR): comprime las luces altas sin quemar los blancos y conserva los colores del semáforo
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -112,9 +113,8 @@ export function crearEscena({ canvas, onProgreso = () => {} }) {
   const nocheRoja = new THREE.Color('#120a0d'), nocheVerde = new THREE.Color('#07130e');
   escena.background = nocheRoja.clone();
   escena.fog = new THREE.Fog(escena.background, 26, 90);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  escena.environmentIntensity = 0.28;
+  escena.environment = entornoNoche(renderer);
+  escena.environmentIntensity = 0.6;
   const camara = new THREE.PerspectiveCamera(38, 1, 0.08, 260);
 
   // Luces de noche
@@ -127,7 +127,7 @@ export function crearEscena({ canvas, onProgreso = () => {} }) {
   Object.assign(luna.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 });
   luna.shadow.bias = -0.0004; luna.shadow.normalBias = 0.02;
   escena.add(luna);
-  const escaparate = new THREE.PointLight('#ffe2bd', 14, 12, 1.4); escaparate.position.set(1.5, 3.2, 3.2); escena.add(escaparate);
+  const escaparate = new THREE.PointLight('#ffe2bd', 7, 12, 1.4); escaparate.position.set(1.5, 3.2, 3.2); escena.add(escaparate);
   onProgreso(0.1);
 
   // Mundo
@@ -142,7 +142,7 @@ export function crearEscena({ canvas, onProgreso = () => {} }) {
 
   // Pulso de datos: del torno al móvil
   const pulso = new THREE.Group(); escena.add(pulso);
-  pulso.add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), new THREE.MeshBasicMaterial({ color: '#d9ffe8', toneMapped: false })));
+  pulso.add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color('#d9ffe8').multiplyScalar(2.2), toneMapped: false })));
   const pulsoHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: brillo, color: '#2fd27a', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   pulsoHalo.scale.setScalar(1.4); pulso.add(pulsoHalo);
   const estela = [...Array(16)].map((_, i) => {
@@ -156,7 +156,7 @@ export function crearEscena({ canvas, onProgreso = () => {} }) {
   if (!esMovil) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(escena, camara));
-    bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.5, 0.95);
+    bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.6, 0.35, 1.05);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
   }
@@ -290,14 +290,14 @@ export function crearEscena({ canvas, onProgreso = () => {} }) {
     calle.gyms.forEach((g) => {
       g.vis = lerp(g.vis, g.p, 1 - Math.exp(-dt * 1.5));
       const c = estadoDe(g.vis).color;
-      g.tejado.material.color.set(c); g.tejado.material.opacity = barrio;
+      g.tejado.material.color.set(c).multiplyScalar(1.15); g.tejado.material.opacity = barrio;
       g.haz.material.color.set(c); g.haz.material.opacity = 0.3 * barrio;
       g.haz.scale.y = 0.4 + g.vis * 0.9;
     });
-    calle.ciudadMat.emissiveIntensity = lerp(0.9, 0.6, barrio);
+    calle.ciudadMat.emissiveIntensity = lerp(0.6, 0.45, barrio);
 
     if (composer) {
-      bloom.strength = lerp(0.45, 0.7, barrio);
+      bloom.strength = lerp(0.6, 0.75, barrio);
       composer.render(dt);
     } else renderer.render(escena, camara);
     return salida;

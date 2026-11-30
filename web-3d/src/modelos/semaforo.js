@@ -59,9 +59,9 @@ function crearMano(mat) {
 
 export function crearSemaforo() {
   const grupo = new THREE.Group();
-  const plastico = new THREE.MeshPhysicalMaterial({ color: '#1b1c20', roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.18 });
+  const plastico = new THREE.MeshPhysicalMaterial({ color: '#1b1c20', roughness: 0.4, metalness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.32 });
   const metal = new THREE.MeshStandardMaterial({ color: '#2a2b30', roughness: 0.45, metalness: 0.7 });
-  const guante = new THREE.MeshPhysicalMaterial({ color: '#ececea', roughness: 0.55, sheen: 1, sheenColor: new THREE.Color('#ffffff') });
+  const guante = new THREE.MeshStandardMaterial({ color: '#cfccc5', roughness: 0.75 });
   const brazoMat = new THREE.MeshStandardMaterial({ color: '#141518', roughness: 0.4 });
 
   // Peana, poste y módulos
@@ -83,7 +83,7 @@ export function crearSemaforo() {
     const off = new THREE.Mesh(lenteGeo, new THREE.MeshStandardMaterial({ map: apagada, roughness: 0.3, metalness: 0.2 }));
     off.position.set(0, y, 0.462); grupo.add(off);
     const c = COLORES[i];
-    const on = new THREE.Mesh(lenteGeo, new THREE.MeshBasicMaterial({ map: lenteCara(c.base, c.claro, c.tinta, c.cara), transparent: true, opacity: 0, toneMapped: false }));
+    const on = new THREE.Mesh(lenteGeo, new THREE.MeshBasicMaterial({ map: lenteCara(c.base, c.claro, c.tinta, c.cara), color: new THREE.Color(1.35, 1.35, 1.35), transparent: true, opacity: 0, toneMapped: false }));
     on.position.set(0, y, 0.468); grupo.add(on);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: brillo, color: c.luz, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.position.set(0, y, 0.9); halo.scale.setScalar(2.4); grupo.add(halo);
@@ -110,7 +110,7 @@ export function crearSemaforo() {
 
   // Bocadillos
   const bocas = COLORES.map((c) => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bocadillo(c.texto, c.tinta === '#5c3b00' ? '#b07800' : c.base === '#2fd27a' ? '#14914c' : '#d62c2c'), transparent: true, opacity: 0, depthWrite: false }));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bocadillo(c.texto, c.tinta === '#5c3b00' ? '#b07800' : c.base === '#2fd27a' ? '#14914c' : '#d62c2c'), color: '#d3d0c8', transparent: true, opacity: 0, depthWrite: false }));
     s.center.set(0, 0); s.position.set(0.85, 5.75, 0.7); s.scale.set(2.0, 1.17, 1);
     grupo.add(s);
     return s;
