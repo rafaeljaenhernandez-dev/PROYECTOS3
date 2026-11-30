@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AforoYa">
+<title>AforoYa · Entrena sin esperas</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=9">
+</head>
+<body>
+<div class="telefono">
+
+  <!-- 1. Inicio -->
+  <main class="pantalla activa" id="inicio" aria-labelledby="saludo">
+    <header class="cabecera">
+      <button class="logo" id="logo" aria-label="AforoYa">
+        <span class="punto verde"></span><span class="punto amarillo"></span><span class="punto rojo"></span>
+      </button>
+      <span class="hora">19:00</span>
+    </header>
+
+    <section class="saludo">
+      <p class="suave">Hola, Lucía</p>
+      <h1 id="saludo">¿Vas al gimnasio?</h1>
+    </section>
+
+    <button class="tarjeta-principal escalona" id="mi-gimnasio" style="--i:0">
+      <div class="tarjeta-cabecera">
+        <span class="etiqueta">Tu gimnasio</span>
+        <span class="en-directo"><span class="latido"></span>En directo</span>
+      </div>
+      <div class="tarjeta-cuerpo">
+        <div class="anillo-mini" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle class="pista" cx="60" cy="60" r="50"/><circle class="arco" id="arco-mini" cx="60" cy="60" r="50"/></svg>
+          <span class="anillo-mini-valor" id="pct-mini">0 %</span>
+        </div>
+        <div class="tarjeta-texto">
+          <h2>Forma Lavapiés</h2>
+          <p class="suave">C/ de Argumosa · 400 m</p>
+          <p class="estado" id="estado-mio">Lleno</p>
+          <p class="aviso-chip" id="aviso-mio" hidden>Te avisamos a las 20:30</p>
+        </div>
+      </div>
+      <span class="ver-mas">Ver aforo por zonas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+    </button>
+
+    <section class="cerca">
+      <h3 class="suave">Cerca de ti</h3>
+      <div class="filtros" id="filtros" role="group" aria-label="Ordenar gimnasios">
+        <button class="filtro" data-orden="cercania" aria-pressed="true">Cercanía</button>
+        <button class="filtro" data-orden="aforo" aria-pressed="false">Aforo</button>
+        <button class="filtro" data-orden="valoracion" aria-pressed="false">Valoración</button>
+        <button class="filtro" data-orden="clases" aria-pressed="false">Clases</button>
+      </div>
+      <div class="tipos-clase" id="tipos-clase" role="group" aria-label="Tipo de clase" hidden></div>
+      <ul class="lista" id="lista"></ul>
+    </section>
+  </main>
+
+  <!-- 2. Gimnasio: aforo en directo, zonas y previsión -->
+  <main class="pantalla" id="detalle" aria-labelledby="nombre-detalle" hidden>
+    <header class="cabecera">
+      <button class="volver" data-volver aria-label="Volver">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span class="hora">19:00</span>
+    </header>
+
+    <section class="detalle-cabeza">
+      <h1 id="nombre-detalle">Forma Lavapiés</h1>
+      <p class="suave" id="calle-detalle">C/ de Argumosa · 400 m</p>
+      <p class="ficha-gym" id="ficha-gym"></p>
+    </section>
+
+    <div class="galeria" id="galeria" aria-label="Fotos del gimnasio"></div>
+
+    <section class="resumen">
+      <div class="anillo-grande">
+        <svg viewBox="0 0 240 240" aria-hidden="true"><circle class="pista" cx="120" cy="120" r="100"/><circle class="arco" id="arco-grande" cx="120" cy="120" r="100"/></svg>
+        <div class="anillo-centro"><span class="anillo-valor" id="pct-grande">0 %</span></div>
+      </div>
+      <div class="resumen-texto">
+        <span class="en-directo"><span class="latido"></span>En directo</span>
+        <p class="personas" id="personas">0 de 60 personas</p>
+        <p class="pildora" id="pildora">Lleno</p>
+      </div>
+    </section>
+
+    <p class="aviso-cerrado" id="aviso-cerrado" role="status" hidden></p>
+
+    <section class="bloque">
+      <div class="bloque-cabeza"><h3>Por zonas</h3><span class="suave">Ahora</span></div>
+      <div class="zonas" id="zonas"></div>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-cabeza"><h3>Previsión de hoy</h3><span class="suave" id="mejor">Mejor a las 20:30</span></div>
+      <div class="barras" id="barras" role="img" aria-label="Previsión de aforo por horas"></div>
+      <div class="horas" id="horas"></div>
+    </section>
+
+    <section class="bloque" id="bloque-clases">
+      <div class="bloque-cabeza"><h3>Clases de hoy</h3><span class="suave" id="resumen-clases"></span></div>
+      <ul class="clases" id="clases"></ul>
+    </section>
+
+    <div class="pie-accion doble">
+      <button class="boton-aviso" id="avisame" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span id="texto-aviso">Avísame</span>
+      </button>
+      <button class="boton-principal" id="entrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+        <span id="texto-entrar">Entrar al gimnasio</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- 3. Dentro del gimnasio -->
+  <main class="pantalla" id="dentro" aria-labelledby="titulo-dentro" hidden>
+    <header class="cabecera">
+      <span class="en-directo"><span class="latido"></span>Estás dentro</span>
+      <span class="hora">19:00</span>
+    </header>
+
+    <section class="dentro-cabeza">
+      <p class="suave" id="gym-dentro">Forma Lavapiés</p>
+      <h1 id="titulo-dentro">A entrenar</h1>
+      <p class="cronometro" id="cronometro">00:00</p>
+      <p class="suave" id="hoy-entrenas">Hoy: Espalda</p>
+      <button class="editar" id="editar-grupos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        Editar grupos
+      </button>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-cabeza"><h3>Tus zonas</h3><span class="suave">En directo</span></div>
+      <div class="mis-zonas" id="mis-zonas"></div>
+    </section>
+
+    <section class="bloque" id="bloque-maquinas" hidden>
+      <div class="bloque-cabeza"><h3>Tus máquinas</h3><span class="suave">En directo</span></div>
+      <div class="mis-maquinas" id="mis-maquinas"></div>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-cabeza"><h3>Resto del gimnasio</h3><span class="suave" id="total-dentro">92 %</span></div>
+      <div class="zonas compactas" id="zonas-dentro"></div>
+    </section>
+
+    <div class="pie-accion">
+      <button class="boton-principal boton-salir" id="salir">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Salir del gimnasio
+      </button>
+    </div>
+  </main>
+
+  <!-- Hojas inferiores -->
+  <div class="velo" id="velo" hidden></div>
+
+  <section class="hoja" id="hoja-grupos" role="dialog" aria-modal="true" aria-labelledby="titulo-grupos" hidden>
+    <div class="asa"></div>
+    <h2 id="titulo-grupos">¿Qué vas a entrenar?</h2>
+    <p class="suave" id="texto-grupos">Toca uno o varios. Así sabemos cómo está cada zona.</p>
+    <div class="grupos" id="grupos"></div>
+    <div class="fila-botones">
+      <button class="boton-aviso" id="ver-maquinas" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9v6M18 9v6M3 10.5v3M21 10.5v3M6 12h12"/></svg>
+        <span id="texto-maquinas">Máquinas</span>
+      </button>
+      <button class="boton-principal" id="confirmar-entrada" disabled>Elige al menos uno</button>
+    </div>
+  </section>
+
+  <section class="hoja hoja-alta" id="hoja-maquinas" role="dialog" aria-modal="true" aria-labelledby="titulo-maquinas" hidden>
+    <div class="asa"></div>
+    <h2 id="titulo-maquinas">Máquinas</h2>
+    <p class="suave" id="texto-maquinas-hoja"></p>
+    <div class="lista-maquinas" id="lista-maquinas"></div>
+    <button class="boton-principal" id="listo-maquinas">Listo</button>
+  </section>
+
+  <section class="hoja hoja-alta" id="hoja-aviso" role="dialog" aria-modal="true" aria-labelledby="titulo-aviso" hidden>
+    <div class="asa"></div>
+    <h2 id="titulo-aviso">Forma Lavapiés</h2>
+    <button class="opcion" id="opcion-vaciar" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span><b>Avísame cuando se vacíe</b><span id="texto-vaciar"></span></span>
+    </button>
+    <div class="opcion opcion-reserva">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg>
+      <span><b>Reservar mi hora</b><span>Dinos a qué hora vas a ir y marcamos tu asistencia. Te recordamos 30, 15 y 5 minutos antes.</span></span>
+    </div>
+    <div class="franjas" id="franjas"></div>
+    <div class="desplegable-otra" id="desplegable-otra" hidden></div>
+    <button class="boton-principal" id="confirmar-reserva" disabled>Elige una hora</button>
+    <button class="enlace" id="cancelar-reserva" hidden>Cancelar reserva</button>
+  </section>
+
+  <section class="hoja" id="hoja-salida" role="dialog" aria-modal="true" aria-labelledby="titulo-salida" hidden>
+    <div class="asa"></div>
+    <div class="check">
+      <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg>
+    </div>
+    <h2 id="titulo-salida">¡Buen entreno, Lucía!</h2>
+    <div class="cifras">
+      <div><b id="cifra-tiempo">48 min</b><span>entrenando</span></div>
+      <div><b id="cifra-espera">0 min</b><span>esperando</span></div>
+    </div>
+    <p class="suave" id="texto-salida">Has entrenado Espalda. Al salir, el aforo baja a 91 %.</p>
+    <p class="lema">Entrena sin esperas.</p>
+    <button class="boton-principal" id="terminar">Volver al inicio</button>
+  </section>
+
+  <!-- Aviso dentro de la app y notificación del móvil -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <button class="notificacion" id="notificacion" hidden>
+    <img src="icono-192.png" alt="" width="38" height="38">
+    <span class="noti-texto">
+      <span class="noti-cabeza"><b>AforoYa</b><span>ahora</span></span>
+      <b id="noti-titulo">Forma Lavapiés ya está en verde</b>
+      <span id="noti-cuerpo">35 % · Es buen momento para ir</span>
+    </span>
+  </button>
+
+  <!-- Panel de demo: 3 toques en el logo -->
+  <section class="panel-demo" id="panel-demo" hidden>
+    <p class="suave">Modo demo · hora simulada</p>
+    <div class="opciones-hora">
+      <button data-hora="18:55">18:55</button>
+      <button data-hora="19:00">19:00</button>
+      <button data-hora="20:30">20:30</button>
+      <button data-hora="23:45">23:45</button>
+      <button data-hora="real">Real</button>
+    </div>
+    <div class="opciones-salto">
+      <button data-salto="5">+5 min</button>
+      <button data-salto="15">+15 min</button>
+      <button data-salto="30">+30 min</button>
+    </div>
+    <button class="enlace" id="reiniciar">Reiniciar recorrido</button>
+  </section>
+
+</div>
+<script src="app.js?v=9"></script>
+</body>
+</html>
