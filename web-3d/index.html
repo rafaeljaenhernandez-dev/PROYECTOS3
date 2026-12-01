@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add('w3d-js');
     var c = navigator.connection; if (c && (c.saveData || /(^|-)2g/.test(c.effectiveType || ''))) document.documentElement.classList.add('w3d-lite');</script>
   <link rel="stylesheet" href="fonts/fuentes.css">
-  <link rel="stylesheet" href="web3d.css?v=6">
+  <link rel="stylesheet" href="web3d.css?v=7">
 </head>
 <body>
 
@@ -257,19 +257,13 @@
 
     <!-- La app de verdad (MVP), integrada en un marco de móvil -->
     <section class="w3d-sec" id="demo">
-      <div class="dos-col demo-col">
-        <div>
-          <p class="w3d-label">La demo</p>
-          <h2 class="w3d-big" data-split>Así se ve <em>en tu móvil.</em></h2>
-          <p class="texto">Es nuestra app, el MVP con el que estamos trabajando. Pruébala aquí mismo: busca tu gimnasio, mira su semáforo y la previsión del día antes de salir de casa.</p>
-          <p class="texto">Si te resulta pequeña, ábrela a pantalla completa en otra pestaña o en el navegador del móvil.</p>
-          <a class="w3d-btn" href="https://rafaeljaenhernandez-dev.github.io/PROYECTOS3/mvp/" target="_blank" rel="noopener">Abrir la app a pantalla completa <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="telefono" data-lenis-prevent>
-          <div class="telefono-isla" aria-hidden="true"></div>
-          <iframe src="https://rafaeljaenhernandez-dev.github.io/PROYECTOS3/mvp/" title="Demo de la app AforoYa" loading="lazy"></iframe>
-        </div>
+      <p class="w3d-label">La demo</p>
+      <h2 class="w3d-big demo-titulo" data-split>Así funciona <em>AforoYa.</em></h2>
+      <p class="texto">Nuestra app en acción: buscas tu gimnasio, miras su semáforo y la previsión del día, y decides cuándo ir antes de salir de casa.</p>
+      <div class="demo-video">
+        <iframe src="https://www.youtube-nocookie.com/embed/x8hkq3in1jw?rel=0&amp;playsinline=1" title="Demo de la app AforoYa" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
+      <p class="demo-enlaces"><a href="https://youtu.be/x8hkq3in1jw" target="_blank" rel="noopener">Ver en YouTube <span aria-hidden="true">↗</span></a> · <a href="https://rafaeljaenhernandez-dev.github.io/PROYECTOS3/mvp/" target="_blank" rel="noopener">Probar la app <span aria-hidden="true">↗</span></a></p>
     </section>
 
     <section class="w3d-sec centrada" id="contacto">
